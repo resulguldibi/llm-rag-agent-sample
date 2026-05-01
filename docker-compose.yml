@@ -1,0 +1,21 @@
+services:
+  rag-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: local-llm-rag-api
+    ports:
+      - "8000:8000"
+    environment:
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.1:8b}
+      OLLAMA_EMBED_MODEL: ${OLLAMA_EMBED_MODEL:-nomic-embed-text}
+      VECTOR_DB_PATH: /app/vector_db
+      COLLECTION_NAME: ${COLLECTION_NAME:-rag_documents}
+      CHUNK_SIZE: ${CHUNK_SIZE:-900}
+      CHUNK_OVERLAP: ${CHUNK_OVERLAP:-150}
+      DEFAULT_TOP_K: ${DEFAULT_TOP_K:-4}
+    volumes:
+      - ./data:/app/data
+      - ./vector_db:/app/vector_db
+    restart: unless-stopped
